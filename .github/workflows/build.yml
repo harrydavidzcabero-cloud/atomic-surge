@@ -1,0 +1,28 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -q atomic-surge.zip
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+      - name: Build
+        run: gradle build --no-daemon
+        working-directory: atomic-surge
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atomic-surge-jar
+          path: |
+            atomic-surge/build/libs/*.jar
+            !atomic-surge/build/libs/*-sources.jar
